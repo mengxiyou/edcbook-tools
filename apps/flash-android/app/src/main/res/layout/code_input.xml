@@ -1,0 +1,31 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/code_input" android:layout_width="match_parent"
+    android:layout_height="wrap_content" android:orientation="vertical">
+    <TextView android:id="@+id/codeLabel" style="@style/Heading"
+        android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:text="@string/code_label"/>
+    <LinearLayout android:id="@+id/field" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:layout_marginTop="14dp"
+        android:minHeight="58dp" android:paddingHorizontal="2dp" android:addStatesFromChildren="true"
+        android:gravity="center_vertical" android:background="@drawable/input">
+        <EditText android:id="@+id/code" android:layout_width="0dp" android:layout_weight="1"
+            android:layout_height="wrap_content" android:minHeight="56dp"
+            android:background="@null" android:hint="@string/code_hint" android:textSize="16sp"
+            android:singleLine="true" android:inputType="text|textNoSuggestions"
+            android:imeOptions="actionGo|flagNoPersonalizedLearning" android:saveEnabled="false"
+            android:maxLength="256" android:importantForAutofill="no" android:paddingStart="14dp"
+            android:paddingEnd="6dp" android:drawableStart="@drawable/ic_code" android:drawablePadding="9dp"
+            android:drawableTint="@color/hint" android:textColor="@color/ink" android:textColorHint="@color/hint"/>
+        <View android:id="@+id/separator" android:layout_width="1dp" android:layout_height="20dp"
+            android:background="@color/line"/>
+        <Button android:id="@+id/paste" style="@style/TextButton" android:layout_width="wrap_content"
+            android:layout_height="wrap_content" android:drawableStart="@drawable/ic_paste" android:text="@string/paste"/>
+        <ImageButton android:id="@+id/clear" style="@style/IconButton" android:src="@drawable/ic_clear"
+            android:contentDescription="@string/clear_code" android:visibility="gone"/>
+    </LinearLayout>
+    <TextView android:id="@+id/input_error" style="@style/Detail"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="9dp" android:accessibilityLiveRegion="polite"
+        android:drawableStart="@drawable/ic_error" android:drawablePadding="7dp"
+        android:drawableTint="@color/error" android:textColor="@color/error" android:visibility="gone"/>
+</LinearLayout>

@@ -1,0 +1,31 @@
+apply plugin: 'com.android.application'
+
+android {
+    namespace 'cn.edc.flash'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'cn.edc.flash'
+        minSdk 26
+        targetSdk 35
+        versionCode 4
+        versionName '1.0.3'
+    }
+    // Installable local distribution; Android Studio's release signing remains available.
+    buildTypes {
+        local {
+            initWith release
+            signingConfig signingConfigs.debug
+            debuggable false
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+}
+dependencies {
+    implementation files('libs/usb-serial-for-android-3.10.0.aar')
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.json:json:20250517'
+    testImplementation 'org.mockito:mockito-core:5.14.2'
+}

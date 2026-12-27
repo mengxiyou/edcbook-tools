@@ -1,0 +1,7 @@
+0397e1a9ef44ab986ce93aea7631e75cd42eeb45d65618144197ffff06e34959  app/libs/usb-serial-for-android-3.10.0.aar
+759b15b225b9785f659b94268a246cd54cedb560652597209251e3120a215600  app/src/main/assets/stubs/esp32c3.stub
+d0bf2ea53376581a91e0c865458994952dd40b4b41ff7a5f82227200fb4c2929  app/src/main/assets/stubs/esp32c6.stub
+09d5f250739dd8a07ac5e8d16472a968d44f4afbfbcbd4a710b935ab9da4e8cc  app/src/main/assets/stubs/esp32h2.stub
+c831374aec0add9ed5b7c1bf1dd2374ec017f970790daba1f57e65a1b5a0f16f  app/src/main/assets/stubs/esp32s2.stub
+45b20ddf360317d13aca49fffc3229ca65f8d0c99e04c2e96de1c28a4cefa64d  app/src/main/assets/stubs/esp32s3.stub
+2961c9590441bf17c2f5d71dda6f3f37d7c3ee18d200a32ddc133d9f524b7427  app/src/main/assets/stubs/esp32.stub

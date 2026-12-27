@@ -1,0 +1,52 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'cn.edcbook.nfc'
+    compileSdk 35
+
+    buildFeatures {
+        buildConfig true
+    }
+
+    defaultConfig {
+        applicationId 'cn.edcbook.nfc'
+        minSdk 26
+        targetSdk 35
+        versionCode 24
+        versionName '0.9.6'
+        testInstrumentationRunner 'android.test.InstrumentationTestRunner'
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    buildTypes {
+        if (project.hasProperty('monoE2e')) {
+            e2e {
+                initWith debug
+                applicationIdSuffix '.e2e'
+            }
+        }
+        release {
+            minifyEnabled true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+
+    // 真实贴卡用例仅进入独立包，普通 connectedDebugAndroidTest 不发送文件。
+    if (project.hasProperty('monoE2e')) {
+        testBuildType 'e2e'
+        sourceSets.androidTest.java.srcDir 'src/monoE2e/java'
+    }
+}
+
+dependencies {
+    if (project.hasProperty('monoE2e')) {
+        androidTestCompileOnly files("${android.sdkDirectory}/platforms/android-${android.compileSdk}/optional/android.test.runner.jar")
+    }
+    androidTestCompileOnly files("${android.sdkDirectory}/platforms/android-${android.compileSdk}/optional/android.test.base.jar")
+}

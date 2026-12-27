@@ -1,0 +1,20 @@
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/scroll" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:fillViewport="true" android:scrollbars="none">
+    <LinearLayout android:id="@+id/content" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:layout_gravity="center_horizontal"
+        android:orientation="vertical" android:gravity="center_horizontal"
+        android:paddingTop="@dimen/top" android:paddingBottom="@dimen/bottom" android:focusableInTouchMode="true">
+
+        <include layout="@layout/header"/>
+        <Space android:layout_width="1dp" android:layout_height="4dp" android:layout_weight="1.35"/>
+        <cn.edc.flash.ChipView android:id="@+id/chip" android:layout_width="match_parent"
+            android:layout_height="82dp" android:layout_weight="3.5"
+            android:importantForAccessibility="no"/>
+        <include layout="@layout/status"/>
+        <Space android:layout_width="1dp" android:layout_height="@dimen/panel_gap" android:layout_weight="1"/>
+
+        <include layout="@layout/panel"/>
+        <Space android:layout_width="1dp" android:layout_height="0dp" android:layout_weight="1.75"/>
+    </LinearLayout>
+</ScrollView>

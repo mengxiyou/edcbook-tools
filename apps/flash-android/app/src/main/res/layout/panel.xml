@@ -1,0 +1,40 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/panel" android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:layout_marginHorizontal="26dp"
+    android:paddingVertical="@dimen/panel_padding"
+    android:orientation="vertical" android:gravity="center_horizontal">
+    <include layout="@layout/code_input"/>
+    <include layout="@layout/firmware"/>
+    <LinearLayout android:id="@+id/port_choices" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone"/>
+    <LinearLayout android:id="@+id/captcha" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginBottom="8dp" android:gravity="center_vertical">
+            <TextView android:id="@+id/instruction" style="@style/Heading" android:layout_width="0dp"
+                android:layout_weight="1" android:layout_height="wrap_content" android:textSize="16sp"/>
+            <ImageButton android:id="@+id/refresh" style="@style/IconButton"
+                android:src="@drawable/ic_refresh" android:tint="@color/accent"
+                android:contentDescription="@string/refresh_captcha"/>
+        </LinearLayout>
+        <FrameLayout android:id="@+id/challenge" android:layout_width="match_parent" android:layout_height="wrap_content"/>
+    </LinearLayout>
+    <FrameLayout android:id="@+id/action" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:minHeight="56dp" android:layout_marginTop="18dp"
+        android:clickable="true" android:focusable="true" android:background="@drawable/action"
+        android:padding="12dp">
+        <TextView android:id="@+id/action_label" style="@style/Heading" android:layout_width="wrap_content"
+            android:layout_height="wrap_content" android:layout_gravity="center" android:gravity="center"
+            android:drawablePadding="10dp" android:drawableTint="@android:color/white"
+            android:drawableStart="@drawable/ic_download" android:text="@string/download_check"
+            android:textColor="@android:color/white" android:importantForAccessibility="no"/>
+    </FrameLayout>
+    <TextView android:id="@+id/warning" style="@style/Detail" android:layout_width="wrap_content"
+        android:layout_height="wrap_content" android:layout_marginTop="16dp"
+        android:drawableStart="@drawable/ic_warning" android:drawableTint="@color/warning"
+        android:drawablePadding="6dp" android:text="@string/warning" android:textSize="13sp"/>
+    <Button android:id="@+id/change" style="@style/TextButton"
+        android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:layout_marginTop="10dp" android:layout_marginBottom="-10dp"
+        android:text="@string/change_code" android:visibility="gone"/>
+</LinearLayout>

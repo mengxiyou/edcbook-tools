@@ -1,0 +1,29 @@
+name: 问题报告
+description: 提供可复现的工具问题，安全问题请参考 SECURITY.md。
+body:
+  - type: dropdown
+    id: component
+    attributes:
+      label: 涉及工具
+      options:
+        - NFC Android
+        - EDC 烧录 Android
+        - EDB-BIN Font Tool
+        - Caster
+        - Gray16
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: 工具版本和运行环境
+      description: 如涉及阅读器，请补充设备型号和固件版本。
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤及预期和实际结果
+      description: 请先去除真实 UID、地址、私有分享码、令牌、文件路径和个人内容。
+    validations:
+      required: true

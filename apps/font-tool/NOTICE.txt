@@ -1,0 +1,10 @@
+EDCBook Font Tool 2.0.1
+Copyright (c) 2026 mengxiyou
+Project license: MIT + NO CLAUDE (MITNC-1.0). See LICENSE.
+
+The project license applies only to the original project code.
+The Windows application contains the Python interpreter, Tcl/Tk,
+the PyInstaller bootloader, freetype-py, FreeType, OpenSSL and libffi.
+Portions of this software are copyright (C) 2026 The FreeType
+Project (www.freetype.org). All rights reserved.
+See LICENSES/ for the accompanying terms. No fonts are included.

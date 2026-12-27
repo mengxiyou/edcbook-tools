@@ -1,0 +1,6 @@
+<resources>
+    <style name="AppTheme" parent="@style/CommonTheme">
+        <item name="android:windowLightNavigationBar">@bool/light_bars</item>
+        <item name="android:forceDarkAllowed">false</item>
+    </style>
+</resources>

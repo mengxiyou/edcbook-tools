@@ -1,0 +1,17 @@
+<resources>
+    <color name="background">#10151F</color>
+    <color name="surface">#1B2231</color>
+    <color name="ink">#F2F5FD</color>
+    <color name="secondary">#B1BED3</color>
+    <color name="hint">#A2AFC5</color>
+    <color name="field">#1C2536</color>
+    <color name="line">#344054</color>
+    <color name="accent">#86ACFF</color>
+    <color name="trace">#38568C</color>
+    <color name="chip_base">#1B2D51</color>
+    <color name="success">#45DDA4</color>
+    <color name="error">#FF9990</color>
+    <color name="warning">#FFBB4E</color>
+    <color name="ripple">#3099B5FF</color>
+    <bool name="light_system_bars">false</bool>
+</resources>

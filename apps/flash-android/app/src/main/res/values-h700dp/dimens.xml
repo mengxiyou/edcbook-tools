@@ -1,0 +1,7 @@
+<resources>
+    <dimen name="top">12dp</dimen>
+    <dimen name="bottom">24dp</dimen>
+    <dimen name="status_gap">12dp</dimen>
+    <dimen name="panel_gap">28dp</dimen>
+    <dimen name="panel_padding">14dp</dimen>
+</resources>

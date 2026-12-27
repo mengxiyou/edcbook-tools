@@ -1,0 +1,26 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/firmware" android:layout_width="match_parent"
+    android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone">
+    <LinearLayout android:id="@+id/firmware_header" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:minHeight="52dp" android:gravity="center_vertical"
+        android:background="?android:attr/selectableItemBackground" android:focusable="true">
+        <ImageView android:layout_width="26dp" android:layout_height="26dp"
+            android:src="@drawable/ic_chip" android:tint="@color/accent" android:importantForAccessibility="no"/>
+        <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+            android:layout_marginHorizontal="12dp" android:orientation="vertical">
+            <TextView android:id="@+id/summary" style="@style/Heading" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:lineSpacingExtra="2dp"/>
+            <TextView android:id="@+id/image_info" style="@style/Detail" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:layout_marginTop="4dp"/>
+        </LinearLayout>
+        <ImageView android:id="@+id/expand" android:layout_width="20dp" android:layout_height="20dp"
+            android:src="@drawable/ic_chevron" android:tint="@color/secondary" android:rotation="90"
+            android:contentDescription="@string/show_range"/>
+    </LinearLayout>
+    <TextView android:id="@+id/addresses" style="@style/Detail" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:layout_marginTop="12dp" android:visibility="gone"/>
+    <TextView android:id="@+id/target" style="@style/Detail" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:layout_marginTop="12dp"
+        android:drawableStart="@drawable/ic_usb" android:drawableTint="@color/secondary"
+        android:drawablePadding="8dp" android:visibility="gone"/>
+</LinearLayout>

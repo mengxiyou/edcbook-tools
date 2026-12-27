@@ -1,0 +1,15 @@
+# Release 1.0 · Windows x64 · CPython 3.12.13
+altgraph==0.17.5
+freetype-py==2.5.1
+mss==10.2.0
+numpy==2.5.5
+packaging==26.4
+pefile==2024.8.26
+pillow==13.0.0
+pyinstaller==6.22.3
+pyinstaller-hooks-contrib==2026.11
+pynput==1.8.2
+pywin32-ctypes==0.2.3
+setuptools==84.2.1
+six==1.17.0
+websockets==14.2

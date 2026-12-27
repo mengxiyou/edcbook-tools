@@ -1,0 +1,16 @@
+<resources>
+    <style name="BaseTheme" parent="android:style/Theme.Material.Light.NoActionBar" />
+    <bool name="light_bars">true</bool>
+    <color name="surface">#F5F7FC</color>
+    <color name="panel">#FFFFFF</color>
+    <color name="line">#E4E9F2</color>
+    <color name="ink">#151C30</color>
+    <color name="subtle">#5F6C84</color>
+    <color name="primary">#325FE9</color>
+    <color name="positive">#098066</color>
+    <color name="warn">#A65B06</color>
+    <color name="danger">#C43947</color>
+    <color name="violet">#7550DA</color>
+    <color name="orange">#CA650A</color>
+    <color name="photo_pad">#E9EDF5</color>
+</resources>

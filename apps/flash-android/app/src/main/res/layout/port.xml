@@ -1,0 +1,7 @@
+<Button xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/TextButton" android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:layout_marginVertical="4dp" android:paddingVertical="12dp"
+    android:drawableStart="@drawable/ic_usb" android:drawableEnd="@drawable/ic_chevron"
+    android:drawablePadding="10dp" android:background="@drawable/input"
+    android:foreground="?android:attr/selectableItemBackground" android:gravity="center_vertical|start"
+    android:textColor="@color/ink" android:textSize="14sp"/>
