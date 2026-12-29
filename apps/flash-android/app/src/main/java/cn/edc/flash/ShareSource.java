@@ -37,16 +37,26 @@ final class ShareSource {
         final int status;
         final String code;
         ServiceError(int status, JSONObject json) {
-            super(message(status, json));
-            this.status = status;
+            this(status, errorCode(json));
+        }
+        private static String errorCode(JSONObject json) {
             JSONObject data = json.optJSONObject("data");
-            code = data == null ? "" : data.optString("errorCode");
+            return data == null ? "" : data.optString("errorCode");
+        }
+        private ServiceError(int status, String code) {
+            super(message(status, code));
+            this.status = status;
+            this.code = code;
         }
         boolean missing() { return status == 400 || status == 404 || status == 410; }
+        boolean requiresOfficialClient() { return signatureRejected(status, code); }
         boolean captcha() { return code.contains("CAPTCHA"); }
-        private static String message(int status, JSONObject json) {
-            JSONObject data = json.optJSONObject("data");
-            String code = data == null ? "" : data.optString("errorCode");
+        private static boolean signatureRejected(int status, String code) {
+            return status == 403 && code.equals("REQUEST_SIGNATURE_INVALID");
+        }
+        private static String message(int status, String code) {
+            if (signatureRejected(status, code))
+                return "M5 拒绝了直接下载（403）。可在 App 内使用官方网页烧录，或选择完整 BIN。";
             if (status == 410 || code.contains("REVOKED")) return "分享码已撤销或过期";
             if (code.contains("CAPTCHA")) return "下载验证已过期或点选顺序有误";
             if (status == 400 || status == 404) return "分享码无效，或固件已下架";
@@ -56,6 +66,10 @@ final class ShareSource {
 
     static boolean validCode(String code) {
         return code != null && code.matches("[A-Za-z0-9_-]{1,128}");
+    }
+
+    static boolean webCode(String code) {
+        return code != null && (code.length() == 6 || code.length() == 16) && code.matches("[A-Za-z0-9]+");
     }
 
     interface Metadata {
@@ -79,8 +93,7 @@ final class ShareSource {
             }
             first = new ServiceError(404, legacy);
         } catch (IOException ex) { first = ex; }
-        boolean publicWebCode = code.matches("[A-Za-z0-9]{6}");
-        if (!publicWebCode && !code.matches("[A-Za-z0-9]{16}")) throw first;
+        if (!webCode(code)) throw first;
         try {
             String route = WEB + "/firmware-shares/" + code;
             JSONObject data = webData(metadata.get(route + "/burn"));
@@ -95,7 +108,7 @@ final class ShareSource {
             }
             String fid = data.getString("firmwareId");
             require(fid.matches("[0-9]+") && bound.matches("[0-9]+"), "分享版本信息无效");
-            String downloadUrl = publicWebCode
+            String downloadUrl = code.length() == 6
                     ? WEB + "/firmwares/" + fid + "/versions/" + bound + "/download"
                     : route + "/download";
             return new Share(data.optString("firmwareName"), version.optString("versionName"),

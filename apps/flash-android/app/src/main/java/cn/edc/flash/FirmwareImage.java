@@ -43,7 +43,7 @@ final class FirmwareImage {
 
     static FirmwareImage inspect(File file) throws IOException {
         try (RandomAccessFile in = new RandomAccessFile(file, "r")) {
-            require(in.length() > 0x8000 && in.length() <= MAX_SIZE, "需要 M5Burner 的合并 BIN 镜像");
+            require(in.length() > 0x8000 && in.length() <= MAX_SIZE, "请选择完整的合并 BIN 固件");
             int size = (int) in.length();
             int boot = bytes(in, 0, 1)[0] == (byte) 0xE9 ? 0 : 0x1000;
             byte[] header = bytes(in, boot, 24);

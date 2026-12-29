@@ -2,17 +2,17 @@
 
 用手机为 EDCBook 阅读器烧录固件、推送文件，或在电脑上制作字体、处理图片和投屏。各工具可以独立构建，无需检出固件仓库。
 
-**[下载 Release 1.0](https://github.com/mengxiyou/edcbook-tools/releases/tag/v1.0)**　Android 直接安装对应 APK。Windows x64 解压 ZIP 后运行，Gray16 在终端里使用。各工具版本独立，按需下载即可。
+**[Release 1.0.1](https://github.com/mengxiyou/edcbook-tools/releases/tag/v1.0.1)** 更新 EDC 烧录，支持本地 BIN 和 M5 网页烧录。其他工具继续使用 [Release 1.0](https://github.com/mengxiyou/edcbook-tools/releases/tag/v1.0) 的安装包。Android 直接安装 APK，Windows x64 解压 ZIP 后运行，Gray16 在终端里使用。
 
 | 想做的事 | 工具和说明 | 平台 | 版本与下载 |
 | --- | --- | --- | --- |
 | 手机贴近 PaperMono，发送书籍、图片和字体 | [EDCBook NFC](apps/nfc-android/) | Android 8.0+，需 NFC 和 BLE | [0.9.6 APK](https://github.com/mengxiyou/edcbook-tools/releases/download/v1.0/EDCBook_NFC_0.9.6.apk) |
-| 用 M5Burner 分享码下载固件，通过 USB 烧录 | [EDC 烧录](apps/flash-android/) | Android 8.0+，需 USB Host / OTG | [1.0.3 APK](https://github.com/mengxiyou/edcbook-tools/releases/download/v1.0/EDC_Flash_1.0.3.apk) |
+| 用本地 BIN 或 M5Burner 分享码通过 USB 烧录固件 | [EDC 烧录](apps/flash-android/) | Android 8.0+，需 USB Host / OTG | [1.0.4 APK](https://github.com/mengxiyou/edcbook-tools/releases/download/v1.0.1/EDC_Flash_1.0.4.apk) |
 | 将 TTF、OTF、TTC 转为 `.bin` 点阵字体 | [EDB-BIN 字体工具](apps/font-tool/) | Windows x64、Python GUI / CLI | [2.0.1 ZIP](https://github.com/mengxiyou/edcbook-tools/releases/download/v1.0/EDCBook_FontTool_2.0.1_windows-x64.zip) |
 | 在阅读器上显示电脑画面，可选鼠标反控 | [EDCBook Caster](apps/caster/) | Windows 桌面，需设备支持互动投屏 | [1.2.1 ZIP](https://github.com/mengxiyou/edcbook-tools/releases/download/v1.0/EDCBook_Caster_1.2.1_windows-x64.zip) |
 | 将单张图片转为保留透明度的 16 灰 PNG | [Gray16](tools/gray16/) | Windows x64、Python CLI | [1.0.0 ZIP](https://github.com/mengxiyou/edcbook-tools/releases/download/v1.0/Gray16_1.0.0_windows-x64.zip) |
 
-可用 PowerShell 的 `Get-FileHash 文件名 -Algorithm SHA256` 对照[校验清单](https://github.com/mengxiyou/edcbook-tools/releases/download/v1.0/SHA256SUMS)。若已装过调试版或使用其他签名的旧版，请先备份需要保留的数据，签名不一致时需先卸载旧版。
+可用 PowerShell 的 `Get-FileHash 文件名 -Algorithm SHA256` 对照[烧录器校验清单](https://github.com/mengxiyou/edcbook-tools/releases/download/v1.0.1/SHA256SUMS)或[其他工具校验清单](https://github.com/mengxiyou/edcbook-tools/releases/download/v1.0/SHA256SUMS)。若已装过调试版或使用其他签名的旧版，请先备份需要保留的数据，签名不一致时需先卸载旧版。
 
 ## 从源码运行
 

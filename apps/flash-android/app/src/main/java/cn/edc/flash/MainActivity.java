@@ -1,8 +1,10 @@
 package cn.edc.flash;
 
 import android.app.*;
+import android.content.ActivityNotFoundException;
 import android.content.ClipData;
 import android.content.ClipboardManager;
+import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
 import android.os.*;
@@ -16,9 +18,11 @@ import java.util.*;
 import static cn.edc.flash.FlashSession.Stage;
 
 public final class MainActivity extends Activity {
+    private static final int PICK_BIN = 1;
     private FlashSession session;
     private EditText code;
     private TextView status, device, inputError, actionLabel;
+    private Button webBurn;
     private View action, change, spinner;
     private ImageView indicator;
     private int indicatorIcon;
@@ -44,6 +48,9 @@ public final class MainActivity extends Activity {
         portChoices = findViewById(R.id.port_choices);
         action = findViewById(R.id.action);
         actionLabel = findViewById(R.id.action_label);
+        webBurn = findViewById(R.id.web_burn);
+        webBurn.setOnClickListener(v -> openWebBurn());
+        findViewById(R.id.pick_bin).setOnClickListener(v -> pickBin());
         change = findViewById(R.id.change);
         configureWindow();
         configureInput();
@@ -58,7 +65,11 @@ public final class MainActivity extends Activity {
                 info.setClassName(Button.class.getName());
             }
         });
-        change.setOnClickListener(v -> { session.reset(); clearCode(); });
+        change.setOnClickListener(v -> {
+            boolean local = session.local != null;
+            session.reset();
+            if (!local) clearCode();
+        });
         session.changed = this::render;
         render();
     }
@@ -121,7 +132,8 @@ public final class MainActivity extends Activity {
                 show(findViewById(R.id.paste), s.length() == 0);
                 show(findViewById(R.id.separator), s.length() == 0);
                 show(findViewById(R.id.clear), s.length() != 0);
-                if (!s.toString().trim().equals(session.code)) session.clearInputError();
+                session.editCode(s.toString());
+                updateWebButton();
             }
         });
         code.setText(session.code);
@@ -148,8 +160,42 @@ public final class MainActivity extends Activity {
         code.post(() -> getSystemService(InputMethodManager.class).showSoftInput(code, 0));
     }
 
+    private void pickBin() {
+        if (session.stage != Stage.INPUT) return;
+        Intent pick = new Intent(Intent.ACTION_OPEN_DOCUMENT)
+                .addCategory(Intent.CATEGORY_OPENABLE).setType("*/*");
+        try { startActivityForResult(pick, PICK_BIN); }
+        catch (ActivityNotFoundException e) {
+            Toast.makeText(this, R.string.no_picker, Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    @Override protected void onActivityResult(int request, int result, Intent data) {
+        super.onActivityResult(request, result, data);
+        if (request != PICK_BIN || result != RESULT_OK || session.stage != Stage.INPUT) return;
+        if (data == null || data.getData() == null) {
+            Toast.makeText(this, R.string.no_document, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        code.clearFocus();
+        code.setText("");
+        session.importFile(data.getData());
+    }
+
+    private void updateWebButton() {
+        show(webBurn, !session.offerWebBurn && ShareSource.webCode(session.code));
+    }
+
+    private void openWebBurn() {
+        if (session.stage != Stage.INPUT || !ShareSource.webCode(session.code)) return;
+        code.clearFocus();
+        getSystemService(InputMethodManager.class).hideSoftInputFromWindow(code.getWindowToken(), 0);
+        startActivity(new Intent(this, WebBurnActivity.class).putExtra("share", session.code));
+    }
+
     private void primary() {
         if (session.stage == Stage.INPUT) {
+            if (session.offerWebBurn) { openWebBurn(); return; }
             session.fetch(code.getText().toString());
             if (session.stage != Stage.INPUT) {
                 getSystemService(InputMethodManager.class).hideSoftInputFromWindow(code.getWindowToken(), 0);
@@ -186,16 +232,16 @@ public final class MainActivity extends Activity {
             updateGraphic();
             show(findViewById(R.id.panel), s != Stage.FETCH);
             show(findViewById(R.id.code_input), s == Stage.INPUT);
+            show(findViewById(R.id.sources), s == Stage.INPUT);
             show(findViewById(R.id.warning), s == Stage.INPUT || s == Stage.CONFIRM);
             show(change, s == Stage.WAIT_DEVICE || s == Stage.CHOOSE_DEVICE || s == Stage.RETRY
                     || s == Stage.CAPTCHA || s == Stage.CONFIRM);
             show(action, s == Stage.INPUT || s == Stage.RETRY || s == Stage.DONE || s == Stage.CONFIRM);
-            if (action.getVisibility() == View.VISIBLE) {
+            if (action.getVisibility() == View.VISIBLE && s != Stage.INPUT) {
                 actionLabel.setText(s == Stage.CONFIRM ? R.string.confirm_flash : s == Stage.RETRY
-                        ? R.string.retry : s == Stage.DONE ? R.string.new_flash : R.string.download_check);
+                        ? R.string.retry : R.string.new_flash);
                 actionLabel.setCompoundDrawablesRelativeWithIntrinsicBounds(
-                        s == Stage.CONFIRM ? R.drawable.ic_flash : s == Stage.INPUT
-                                ? R.drawable.ic_download : R.drawable.ic_refresh, 0, 0, 0);
+                        s == Stage.CONFIRM ? R.drawable.ic_flash : R.drawable.ic_refresh, 0, 0, 0);
                 action.setContentDescription(actionLabel.getText());
             }
             renderFirmware();
@@ -204,8 +250,14 @@ public final class MainActivity extends Activity {
             previous = s;
         }
         if (s == Stage.INPUT) {
+            boolean official = session.offerWebBurn;
+            actionLabel.setText(official ? R.string.web_burn : R.string.download_check);
+            actionLabel.setCompoundDrawablesRelativeWithIntrinsicBounds(
+                    official ? R.drawable.ic_usb : R.drawable.ic_download, 0, 0, 0);
+            action.setContentDescription(actionLabel.getText());
+            updateWebButton();
             show(inputError, session.error);
-            findViewById(R.id.field).setActivated(session.error);
+            findViewById(R.id.field).setActivated(session.error && !session.code.isEmpty() && !official);
             inputError.setText(session.message);
         }
         renderStatus(s);
@@ -308,10 +360,17 @@ public final class MainActivity extends Activity {
         if (session.target != null) target.setText(session.target.label());
         if (f == drawnImage) return;
         drawnImage = f;
-        String title = session.share.name;
-        if (title.isEmpty()) title = f.edcBook ? "EDC Book" : !f.project.isEmpty() ? f.project : getString(R.string.firmware);
-        String version = session.share.version.isEmpty() ? f.version : session.share.version;
-        if (!version.isEmpty()) title += " · " + version;
+        String title;
+        if (session.local != null) {
+            title = getString(R.string.local_bin);
+            if (f.edcBook) title += " · EDC Book";
+            if (!session.local.name.isEmpty()) title += "\n" + session.local.name;
+        } else {
+            title = session.share.name;
+            if (title.isEmpty()) title = f.edcBook ? "EDC Book" : !f.project.isEmpty() ? f.project : getString(R.string.firmware);
+            String version = session.share.version.isEmpty() ? f.version : session.share.version;
+            if (!version.isEmpty()) title += " · " + version;
+        }
         ((TextView) findViewById(R.id.summary)).setText(title);
         try {
             String info = String.format(Locale.ROOT, "%s · %.2f MiB",
@@ -320,6 +379,7 @@ public final class MainActivity extends Activity {
             String range = getString(R.string.range, f.writeLength() - 1);
             boolean extraErase = f.eraseLength() != f.writeLength();
             if (extraErase) range += "\n" + getString(R.string.erase, f.eraseLength() - 1);
+            if (session.local != null) range += "\nSHA-256\n" + session.local.sha256;
             ((TextView) findViewById(R.id.addresses)).setText(range);
             // An erase beyond the written bytes must be visible without opening the details.
             showRange(extraErase, false);

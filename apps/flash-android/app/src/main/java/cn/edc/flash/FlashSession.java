@@ -3,6 +3,7 @@ package cn.edc.flash;
 import android.app.PendingIntent;
 import android.content.*;
 import android.hardware.usb.*;
+import android.net.Uri;
 import android.os.*;
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -25,8 +26,9 @@ final class FlashSession {
     Stage stage = Stage.INPUT;
     String code = "", message = "";
     int percent = -1;
-    boolean error;
+    boolean error, offerWebBurn;
     ShareSource.Share share;
+    LocalFirmware local;
     FirmwareImage image;
     JSONObject challenge;
     List<UsbLink.Target> targets = Collections.emptyList();
@@ -127,8 +129,17 @@ final class FlashSession {
                 if (failureStage == Stage.INPUT && e instanceof java.net.SocketTimeoutException)
                     detail = "网络超时，请重试";
                 String human = safeMessage(detail, requested);
+                boolean needsOfficial = e instanceof ShareSource.ServiceError
+                        && ((ShareSource.ServiceError) e).requiresOfficialClient() && ShareSource.webCode(requested);
                 main.post(() -> {
-                    if (!closed) state(failureStage, human, true);
+                    if (closed) return;
+                    if (failureStage == Stage.INPUT) {
+                        share = null;
+                        challenge = null;
+                        target = null;
+                        offerWebBurn = needsOfficial;
+                    }
+                    state(failureStage, human, true);
                 });
             } finally {
                 if (closed) clearFiles(workspace);
@@ -136,12 +147,16 @@ final class FlashSession {
         });
     }
 
-    void clearInputError() {
-        if (stage == Stage.INPUT && error) state(Stage.INPUT, "", false);
+    void editCode(String value) {
+        if (stage != Stage.INPUT || value.trim().equals(code)) return;
+        code = value.trim();
+        offerWebBurn = false;
+        if (error) state(Stage.INPUT, "", false);
     }
 
     void fetch(String input) {
         if (stage != Stage.INPUT) return;
+        offerWebBurn = false;
         code = input.trim();
         if (!ShareSource.validCode(code)) {
             state(Stage.INPUT, code.isEmpty() ? "请输入分享码" : code.length() > 128
@@ -157,20 +172,35 @@ final class FlashSession {
     private void beginDownload() {
         final String requested = code;
         state(Stage.FETCH, "解析分享码", false);
-        launch(() -> download(source.resolve(requested), null), Stage.INPUT);
+        launch(() -> prepare(source.resolve(requested), null, null), Stage.INPUT);
     }
 
-    private void download(ShareSource.Share remote, String token) throws Exception {
+    void importFile(Uri uri) {
+        if (closed || stage != Stage.INPUT) return;
+        offerWebBurn = false;
+        code = "";
+        target = null;
+        state(Stage.FETCH, "读取本地固件", false);
+        launch(() -> prepare(null, null, uri), Stage.INPUT);
+    }
+
+    private void prepare(ShareSource.Share remote, String token, Uri document) throws Exception {
         if (!workspace.isDirectory() && !workspace.mkdirs()) throw new IOException("无法创建固件缓存");
         File tmp = File.createTempFile("firmware-", ".bin", workspace);
         boolean kept = false;
         try {
-            progress("下载固件", -1);
-            try { source.download(remote, token, tmp, this::progress); }
-            catch (ShareSource.ServiceError ex) {
-                if (!ex.captcha() || remote.firmwareId.isEmpty()) throw ex;
-                requestChallenge(remote);
-                return;
+            LocalFirmware selected;
+            if (remote == null) {
+                selected = LocalFirmware.read(context.getContentResolver(), document, tmp, this::progress);
+            } else {
+                selected = null;
+                progress("下载固件", -1);
+                try { source.download(remote, token, tmp, this::progress); }
+                catch (ShareSource.ServiceError ex) {
+                    if (!ex.captcha() || remote.firmwareId.isEmpty()) throw ex;
+                    requestChallenge(remote);
+                    return;
+                }
             }
             progress("校验固件", -1);
             FirmwareImage ready = FirmwareImage.inspect(tmp);
@@ -178,6 +208,7 @@ final class FlashSession {
             main.post(() -> {
                 if (closed) { tmp.delete(); return; }
                 share = remote;
+                local = selected;
                 image = ready;
                 challenge = null;
                 targets = UsbLink.list(usb);
@@ -210,7 +241,7 @@ final class FlashSession {
                 requestChallenge(remote);
                 return;
             }
-            download(remote, token);
+            prepare(remote, token, null);
         }, Stage.INPUT);
     }
     void refreshChallenge() {
@@ -287,6 +318,8 @@ final class FlashSession {
         if (image != null) image.file.delete();
         image = null;
         share = null;
+        local = null;
+        offerWebBurn = false;
         target = null;
         challenge = null;
         code = "";

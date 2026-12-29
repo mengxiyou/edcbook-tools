@@ -2,10 +2,12 @@ package cn.edc.flash;
 
 import android.hardware.usb.*;
 import com.hoho.android.usbserial.driver.*;
+import org.json.JSONException;
+import org.json.JSONObject;
 import java.io.*;
 import java.util.*;
 
-final class UsbLink implements EspFlasher.Port, Closeable {
+final class UsbLink implements WebSerial.Port {
     static final class Target {
         final UsbDevice device;
         final UsbSerialPort port;
@@ -52,6 +54,11 @@ final class UsbLink implements EspFlasher.Port, Closeable {
     }
     public void dtr(boolean asserted) throws IOException { target.port.setDTR(asserted); }
     public void rts(boolean asserted) throws IOException { target.port.setRTS(asserted); }
+    public JSONObject signals() throws IOException, JSONException {
+        return new JSONObject().put("clearToSend", target.port.getCTS())
+                .put("dataSetReady", target.port.getDSR()).put("ringIndicator", target.port.getRI())
+                .put("dataCarrierDetect", target.port.getCD());
+    }
     public int read(byte[] bytes, int ms) throws IOException { return target.port.read(bytes, ms); }
     public void write(byte[] bytes, int ms) throws IOException { target.port.write(bytes, ms); }
     public void close() {

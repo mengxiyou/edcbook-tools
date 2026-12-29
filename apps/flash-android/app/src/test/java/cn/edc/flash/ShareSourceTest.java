@@ -11,7 +11,9 @@ import java.util.Arrays;
 import java.util.List;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertThrows;
+import static org.junit.Assert.assertTrue;
 
 public final class ShareSourceTest {
     // Synthetic identifiers above the exact integer range of a double.
@@ -111,5 +113,33 @@ public final class ShareSourceTest {
         }));
         assertEquals(2, requests.size());
         assertEquals("分享码已撤销或过期", error.getMessage());
+    }
+
+    @Test public void rejectedWebSignatureOffersLocalFileForBothCodeLengths() {
+        for (String code : new String[]{"xY3z4A", "A01bC234dEF5678z"}) {
+            List<String> requests = new ArrayList<>();
+            ShareSource.ServiceError error = assertThrows(ShareSource.ServiceError.class,
+                    () -> ShareSource.resolve(code, url -> {
+                        requests.add(url);
+                        if (requests.size() == 1) throw new ShareSource.ServiceError(400, new JSONObject());
+                        throw new ShareSource.ServiceError(403, new JSONObject().put("data",
+                                new JSONObject().put("errorCode", "REQUEST_SIGNATURE_INVALID")));
+                    }));
+            assertEquals(2, requests.size());
+            assertTrue(error.requiresOfficialClient());
+            assertFalse(error.captcha());
+            assertTrue(error.getMessage().contains("完整 BIN"));
+            assertFalse(error.getMessage().contains(code));
+        }
+    }
+
+    @Test public void otherRejectionsDoNotOfferAnOfficialLink() throws Exception {
+        for (String code : new String[]{"", "FORBIDDEN", "CAPTCHA_REQUIRED", "SHARE_REVOKED"}) {
+            ShareSource.ServiceError error = new ShareSource.ServiceError(403, new JSONObject().put("data",
+                    new JSONObject().put("errorCode", code)));
+            assertFalse(error.requiresOfficialClient());
+        }
+        assertFalse(ShareSource.webCode("aBc-12"));
+        assertFalse(ShareSource.webCode("123456?foo=1"));
     }
 }
